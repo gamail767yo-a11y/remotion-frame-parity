@@ -1,8 +1,28 @@
-# FrameProof
+# Remotion Frame Parity (FrameProof)
 
 **Check that a Remotion preview and export agree on the frames you care about.**
 
-FrameProof captures selected frames in a real [Remotion Player](https://www.remotion.dev/docs/player/player), renders those same frames through Remotion's still exporter, and shows visual differences side by side. It matches the composition size, frame, and input props between the two paths. A mismatch can catch environment-dependent styling or rendering logic before you export a full video.
+Remotion Frame Parity captures selected frames in a real [Remotion Player](https://www.remotion.dev/docs/player/player), renders those same frames through Remotion's still exporter, and shows visual differences side by side. It matches the composition size, frame, and input props between the two paths. A mismatch can catch environment-dependent styling or rendering logic before you export a full video.
+
+**See a real comparison of synthetic frames, without installing anything.** The example below uses Remotion's explicit **web** renderer, not server export. The red channel of a 16×12 patch changes from 80 to 83 at frame 8.
+
+| Same captured frames | Changed-area gate only | With max channel delta 2 |
+| --- | --- | --- |
+| Pixelmatch changed pixels | 0 | 0 |
+| Exact RGBA differing pixels / max channel delta | 192 / 3 | 192 / 3 |
+| CLI exit | 0 (match) | 1 (mismatch) |
+
+<img src="proof/subtle-info/8-exact-zoom.png" alt="Measured synthetic crop: preview at left, export in center, amplified channel difference at right" width="492">
+
+*Actual captured diagnostic crop; difference visualization is amplified ×32, not the source rendering.*
+
+[Full desktop report screenshot](proof/zoom-desktop.png) • [Mobile report screenshot](proof/zoom-mobile.png) • [Recorded JSON](proof/subtle-strict/report.json) • [Verification](VERIFICATION.md)
+
+**No-install demo:** [Download the source ZIP](https://github.com/gamail767yo-a11y/remotion-frame-parity/archive/refs/heads/main.zip), unzip it, and open `proof/index.html` in your browser. Select either gate and expand the exact difference at frame 8. The reports are bundled, offline synthetic captures; they don't rerender a composition. The included server-no-verdict report records an older host limitation, not a successful comparison.
+
+**Checked quickstart:** [GitHub Actions](https://github.com/gamail767yo-a11y/remotion-frame-parity/actions/runs/51009606603) passed the 134 unit tests, 3 web and 2 server-render integration tests, and both documented demos on Ubuntu. This does not establish Safari, macOS or full-video parity.
+
+Some checked-in paths and console messages retain the original working name **FrameProof**; the product and command name are **Remotion Frame Parity** and `remotion-frame-parity`.
 
 ## Try the two demos
 
