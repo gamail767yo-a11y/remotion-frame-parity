@@ -28,6 +28,8 @@ Remotion Frame Parity captures selected frames in a real [Remotion Player](https
 
 Some checked-in paths and console messages retain the original working name **FrameProof**; the product and command name are **Remotion Frame Parity** and `remotion-frame-parity`.
 
+[Worked example: The changed-pixel count was zero. Frame 8 still differed.](docs/field-note.md)
+
 ## Install a locally packed CLI (Node.js 22+)
 
 In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.2.0.tgz`. In a **different npm project**, run:
