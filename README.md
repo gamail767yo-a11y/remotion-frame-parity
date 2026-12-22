@@ -4,6 +4,8 @@
 
 Remotion Frame Parity captures selected frames in a real [Remotion Player](https://www.remotion.dev/docs/player/player), renders those same frames through Remotion's still exporter, and shows visual differences side by side. It matches the composition size, frame, and input props between the two paths. A mismatch can catch environment-dependent styling or rendering logic before you export a full video.
 
+[**View the synthetic report online — no installation**](https://gamail767yo-a11y.github.io/remotion-frame-parity/).
+
 **See a real comparison of synthetic frames, without installing anything.** The example below uses Remotion's explicit **web** renderer, not server export. The red channel of a 16×12 patch changes from 80 to 83 at frame 8.
 
 | Same captured frames | Changed-area gate only | With max channel delta 2 |
