@@ -1,0 +1,43 @@
+{
+  "name": "remotion-frame-parity",
+  "version": "0.2.0",
+  "description": "Compare Remotion Player previews with exported frames in one local report",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "remotion-frame-parity": "dist/src/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/config.test.js dist/tests/report.test.js dist/tests/fixtures.test.js dist/tests/adapter.test.js dist/tests/exact.test.js",
+    "test:integration": "node --test dist/tests/fixture.integration.test.js",
+    "browser:install": "node --input-type=module -e \"import {ensureBrowser} from '@remotion/renderer'; await ensureBrowser()\"",
+    "demo": "node dist/examples/demo.js",
+    "compare": "node scripts/compare.mjs",
+    "test:web": "node --test dist/tests/web.integration.test.js"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/player": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@remotion/web-renderer": "4.0.550",
+    "esbuild": "0.27.2",
+    "pixelmatch": "7.1.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

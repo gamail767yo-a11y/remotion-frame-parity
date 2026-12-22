@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "composition_id": "SubtleCard",
+  "tolerance": {
+    "threshold": 0.1,
+    "max_channel_delta": 2,
+    "max_changed_ratio": 0
+  },
+  "frames": [
+    {
+      "frame": 2,
+      "status": "match",
+      "changed_pixels": 0,
+      "changed_ratio": 0,
+      "width": 160,
+      "height": 90,
+      "exact_rgba": {
+        "different_pixels": 0,
+        "max_channel_delta": 0,
+        "bounds": null,
+        "peak": null
+      },
+      "channel_limit_exceeded": false
+    },
+    {
+      "frame": 8,
+      "status": "mismatch",
+      "changed_pixels": 0,
+      "changed_ratio": 0,
+      "width": 160,
+      "height": 90,
+      "exact_rgba": {
+        "different_pixels": 192,
+        "max_channel_delta": 3,
+        "bounds": {
+          "x": 72,
+          "y": 39,
+          "width": 16,
+          "height": 12
+        },
+        "peak": {
+          "x": 72,
+          "y": 39,
+          "channel": "R",
+          "preview": 80,
+          "export": 83
+        }
+      },
+      "channel_limit_exceeded": true
+    }
+  ],
+  "exit_code": 1,
+  "backend": "web",
+  "metadata": {
+    "width": 160,
+    "height": 90,
+    "fps": 24,
+    "durationInFrames": 10,
+    "browserVersion": "161.0.8219.4"
+  }
+}

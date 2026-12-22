@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "composition_id": "MatchingCard",
+  "tolerance": {
+    "threshold": 0,
+    "max_changed_ratio": 0
+  },
+  "frames": [],
+  "exit_code": 2,
+  "backend": "server",
+  "error": "The canonical Remotion renderer cannot enumerate network interfaces on this host. No render verdict."
+}

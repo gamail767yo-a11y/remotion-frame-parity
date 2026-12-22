@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "entry": "root.tsx",
+  "preview_entry": "ProofCard.tsx",
+  "composition_id": "DriftCard",
+  "frames": [
+    0,
+    12,
+    23
+  ],
+  "input_props": {
+    "variant": "drift"
+  },
+  "tolerance": {
+    "threshold": 0.1,
+    "max_changed_ratio": 0.001
+  },
+  "timeout_ms": 30000,
+  "web_metadata": {
+    "width": 480,
+    "height": 270,
+    "fps": 24,
+    "duration_in_frames": 24
+  }
+}
