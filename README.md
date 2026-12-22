@@ -1,5 +1,7 @@
 # Remotion Frame Parity (FrameProof)
 
+**[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/remotion-frame-parity/releases/download/v0.2.0/remotion-frame-parity-studio.mp4)**
+
 **Check that a Remotion preview and export agree on the frames you care about.**
 
 Remotion Frame Parity captures selected frames in a real [Remotion Player](https://www.remotion.dev/docs/player/player), renders those same frames through Remotion's still exporter, and shows visual differences side by side. It matches the composition size, frame, and input props between the two paths. A mismatch can catch environment-dependent styling or rendering logic before you export a full video.
