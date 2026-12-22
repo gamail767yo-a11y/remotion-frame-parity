@@ -18,7 +18,8 @@
     "browser:install": "node --input-type=module -e \"import {ensureBrowser} from '@remotion/renderer'; await ensureBrowser()\"",
     "demo": "node dist/examples/demo.js",
     "compare": "node scripts/compare.mjs",
-    "test:web": "node --test dist/tests/web.integration.test.js"
+    "test:web": "node --test dist/tests/web.integration.test.js",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
@@ -39,5 +40,23 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "typescript": "5.9.3"
-  }
+  },
+  "files": [
+    "dist/src",
+    "dist/examples/demo.js",
+    "examples/basic"
+  ],
+  "keywords": [
+    "remotion",
+    "visual-regression",
+    "video"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gamail767yo-a11y/remotion-frame-parity.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gamail767yo-a11y/remotion-frame-parity/issues"
+  },
+  "homepage": "https://github.com/gamail767yo-a11y/remotion-frame-parity#readme"
 }

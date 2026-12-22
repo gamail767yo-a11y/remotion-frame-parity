@@ -28,6 +28,17 @@ Remotion Frame Parity captures selected frames in a real [Remotion Player](https
 
 Some checked-in paths and console messages retain the original working name **FrameProof**; the product and command name are **Remotion Frame Parity** and `remotion-frame-parity`.
 
+## Install a locally packed CLI (Node.js 22+)
+
+In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.2.0.tgz`. In a **different npm project**, run:
+
+```sh
+npm install /absolute/path/to/remotion-frame-parity-0.2.0.tgz
+npx --no-install remotion-frame-parity --version
+```
+
+For a local composition, run `npx --no-install remotion-frame-parity project.json --out ./new-report`. Browser capture needs compatible Chromium; set `FRAMEPROOF_CHROMIUM` to its absolute executable path, or follow the browser setup below. Web capture and canonical server export are distinct. These steps do not rely on a public npm release.
+
 ## Try the two demos
 
 Install **Node.js 22+** and npm. From an extracted source archive or checkout:
