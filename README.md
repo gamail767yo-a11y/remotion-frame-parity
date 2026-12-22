@@ -1,0 +1,110 @@
+# FrameProof
+
+**Check that a Remotion preview and export agree on the frames you care about.**
+
+FrameProof captures selected frames in a real [Remotion Player](https://www.remotion.dev/docs/player/player), renders those same frames through Remotion's still exporter, and shows visual differences side by side. It matches the composition size, frame, and input props between the two paths. A mismatch can catch environment-dependent styling or rendering logic before you export a full video.
+
+## Try the two demos
+
+Install **Node.js 22+** and npm. From an extracted source archive or checkout:
+
+```sh
+npm ci
+npm run build
+npm run browser:install
+```
+
+Browser installation uses the Chrome Headless Shell selected by the pinned Remotion renderer. On Ubuntu or Debian, if browser system libraries are missing, run `npx --no-install playwright install-deps chromium` before the install. That command installs system libraries, not a second browser. FrameProof runs locally and the built-in examples require no account, API key, or external assets. To supply a compatible local Chromium executable for both capture paths, set `FRAMEPROOF_CHROMIUM` to its absolute path.
+
+```sh
+npm run demo             # deliberately mismatching, exit 1
+npm run demo -- --fixed  # matching, exit 0
+```
+
+The matching example should exit **0**. The drift example should exit **1**: frame 0 agrees, but later export frames recolor a panel and remove a small badge. Open `report.html` in each printed report directory. To choose the destination, add `-- --out ./drift-report` for the failing demo or `-- --fixed --out ./match-report` for the passing demo. The report directory must not already exist. These source commands do not depend on a package published to npm.
+
+## Check your Remotion project
+
+Create a JSON manifest beside the source paths it describes:
+
+```json
+{
+  "schema_version": 1,
+  "entry": "./root.tsx",
+  "preview_entry": "./ProofCard.tsx",
+  "composition_id": "MatchingCard",
+  "frames": [0, 12, 23]
+}
+```
+
+- **`entry`** is the Remotion registration file that calls `registerRoot`. Both entry paths are relative to the manifest and must resolve inside its directory.
+- **`preview_entry`** default-exports the component registered for this composition (or an equivalent re-export). It is mounted inside FrameProof's Player harness, not your app or Studio.
+- **`composition_id`** names the registered composition.
+- **`frames`** lists 1–48 unique zero-based frame indexes within the composition. Pick points at which content is likely to change, such as a title appearing or a transition ending.
+- Optional **`input_props`** supplies a JSON object. Use the same props, fonts, assets, and environment you want to verify. The Player receives the effective props from Remotion composition selection, including registered defaults.
+- Optional **`tolerance`** has two fields between 0 and 1: `threshold` is Pixelmatch's color-difference threshold (default 0.1); `max_changed_ratio` is the allowed changed pixel fraction (default 0). The ratio is not a percentage: 0.01 allows 1%. A lower threshold catches subtler pixel differences.
+- Optional **`timeout_ms`** sets the deadline for rendering operations (500–120,000 ms; default 15,000 ms). If a run cannot compare the requested frames, it reports an error rather than a pass.
+
+```sh
+node dist/src/cli.js ./project.frameproof.json --out ./frameproof-report
+```
+
+If omitted, `--out` defaults to `./frame-parity-report`.
+
+## Compare the separate browser export
+
+The default backend (`server`) uses Remotion's Node renderer. Explicit `--backend web` instead compares the Player with `renderStillOnWeb()`, using the same Chromium executable. It is **not** a fallback, or a test of the Node renderer. Its manifest needs `web_metadata` with `width`, `height`, `fps` and `duration_in_frames`; it uses the supplied `input_props` rather than running the registered composition's `calculateMetadata`.
+
+```sh
+node dist/src/cli.js examples/basic/web-matching.json --backend web --out ./web-match-report
+node dist/src/cli.js examples/basic/web-drift.json --backend web --out ./web-drift-report
+```
+
+The first command exits 0; the second exits 1. In the verified run, frames 12 and 23 changed about 15.02% while frame 0 matched. The matching example allows up to 0.1% changed pixels at a Pixelmatch threshold of 0.1 to account for edges rasterized differently by the two browser paths. The browser and server fixtures have separate tolerances. See [verification](VERIFICATION.md) for the measured run and the cloud's separate server-mode limitation. At archive extraction, `proof/index.html` opens the observed reports without running anything.
+
+## What the results mean
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Every sampled preview/export pair met the configured tolerance. |
+| `1` | At least one sampled frame exceeded the tolerance. |
+| `2` | Invalid input, rendering/installation error, or another failure prevented a verdict. |
+
+A completed comparison writes `report.html` and `report.json`, with the preview, export, and diff PNGs for each frame. If setup fails before the comparison can run or the renderer is terminated, reports may not exist. A missing report is never a pass. Review exports before sharing; they can contain private project assets or data that are visible in the composition.
+
+## Why not just run `remotion still`?
+
+You can already seek the same frame in the Player, take a screenshot, and run [`remotion still`](https://www.remotion.dev/docs/cli/still) with the same frame and props. That is the manual baseline, and it works well for a one-off visual check. FrameProof automates the repeatable part: aligning both captures, comparing sampled frames, saving a report, and returning a status CI can read. It uses Remotion as the renderer and does not claim to render faster or better than it.
+
+## Scope
+
+This is an early check for deterministic, locally runnable Remotion compositions. It does not test an app's surrounding CSS or interactions, every timeline frame, audio, encoded-video playback, or browser/OS parity. Both paths use the same selected browser executable, but the preview and renderer have different roles and may use different launch settings. Prefer fonts and assets bundled directly with the component. The Player harness serves only its generated files; it is not a substitute for your app's public asset server or for remotely loaded assets. Font availability, browser versions, OS image and time-dependent logic can change pixels; pin those inputs for useful comparisons. Do not use it to execute a composition you do not trust: bundling and rendering loads project code. FrameProof's original source is MIT-licensed. [Remotion uses a separate license](https://www.remotion.dev/docs/license/faq); check the license shipped with the installed version before organizational use.
+
+## Development
+
+```sh
+npm test
+npm run test:integration  # canonical server comparison
+npm run test:web          # distinct browser export comparison
+```
+
+The integration suite requires a runnable browser. Containers that block a browser's local networking facilities may prevent a comparison; a supplied executable alone does not fix host restrictions. It exercises the matching and intentionally drifting fixtures; the examples are functional checks, not a speed or quality benchmark.
+
+[MIT License](LICENSE).
+
+## Exact RGBA triage (0.2)
+
+The frame verdict is still the perceptual changed-area check by default. In addition, every compared frame now records the count of exactly different decoded RGBA pixels, the largest absolute channel difference (0 to 255), the exact difference bounds, and the first peak's coordinate/channel and source values. Open the expandable crop for a magnified preview, export and amplified difference. Coordinates are top-left, zero-based. The amplified image is diagnostic only; it does not affect verdicts.
+
+Add an optional integer `"max_channel_delta": 2` inside `tolerance` if you want CI to fail independently of the changed-area gate when any decoded channel differs by more than 2. Equality still passes. A gate of 0 requires decoded RGBA equality (even RGB values under fully transparent pixels). File-byte differences, color-profile equivalence and font correctness are not measured.
+
+Try the original synthetic pair on the browser backend:
+
+~~~
+node dist/src/cli.js examples/basic/web-subtle.json --backend web --out ./subtle-info
+node dist/src/cli.js examples/basic/web-subtle-strict.json --backend web --out ./subtle-gate
+~~~
+
+The same three-level red-channel change is visible in the diagnostic evidence in both runs. The first command is expected to exit 0 under the unchanged area tolerance; the second is expected to exit 1 due to the optional channel ceiling. Neither claims canonical/server export parity.
+
+This feature is motivated by [December 16 Remotion issue #14196](https://github.com/remotion-dev/remotion/issues/14196), where a reporter found up to three channel levels of difference, and [December 17 issue #14220](https://github.com/remotion-dev/remotion/issues/14220), where a subtle edge difference needed magnification. Our fixture is not those projects and does not fix or reproduce either upstream bug.
