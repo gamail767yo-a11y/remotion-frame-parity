@@ -15,6 +15,11 @@ type FrameReport = {
   changed_ratio: number;
   width: number;
   height: number;
+  exact_rgba: {
+    different_pixels: number;
+    max_channel_delta: number;
+    peak: { x: number; y: number; channel: 'R' | 'G' | 'B' | 'A'; preview: number; export: number } | null;
+  };
 };
 type ManifestReport = {
   schema_version: 1;
@@ -43,12 +48,40 @@ async function run(fixed: boolean, expectedExit: number): Promise<ManifestReport
   assert.match(await readFile(join(out, 'report.html'), 'utf8'), /<html[\s>]/i);
   assert.deepEqual(report.frames.map(({ frame }) => frame), [0, 12, 23]);
 
-  const pngs = (await readdir(out, { recursive: true })).filter(name => name.endsWith('.png'));
-  assert.equal(pngs.length, 9, 'three artifacts (preview, export, diff) per sampled frame');
-  for (const png of pngs) {
-    const decoded = PNG.sync.read(await readFile(join(out, png)));
-    assert.equal(decoded.width, 480, png);
-    assert.equal(decoded.height, 270, png);
+  const pngs = (await readdir(out, { recursive: true })).filter(name => name.endsWith('.png')).sort();
+  const samples = [0, 12, 23];
+  const zoomFrames = fixed ? [] : [12, 23];
+  const expectedPngs = [
+    ...samples.flatMap(frame => ['preview', 'export', 'diff'].map(lane => `${frame}-${lane}.png`)),
+    ...zoomFrames.map(frame => `${frame}-exact-zoom.png`),
+  ].sort();
+  assert.deepEqual(pngs, expectedPngs, 'all primary artifacts plus exact-delta zooms only for differing frames');
+
+  for (const frame of report.frames) {
+    const peak = frame.exact_rgba.peak;
+    if (zoomFrames.includes(frame.frame)) {
+      assert(peak, 'a differing frame must identify an exact-delta peak');
+      assert(frame.exact_rgba.different_pixels > 0);
+      assert(frame.exact_rgba.max_channel_delta > 0);
+      const zoom = PNG.sync.read(await readFile(join(out, `${frame.frame}-exact-zoom.png`)));
+      // A 4-pixel neighborhood, clipped at frame edges, is enlarged 12×.
+      // There are three adjacent panels separated by two 2-pixel dividers.
+      assert(peak.x >= 0 && peak.x < 480 && peak.y >= 0 && peak.y < 270);
+      const cropWidth = Math.min(479, peak.x + 4) - Math.max(0, peak.x - 4) + 1;
+      const cropHeight = Math.min(269, peak.y + 4) - Math.max(0, peak.y - 4) + 1;
+      assert.equal(zoom.width, cropWidth * 36 + 4);
+      assert.equal(zoom.height, cropHeight * 12);
+    } else {
+      assert.equal(peak, null);
+      assert.equal(frame.exact_rgba.different_pixels, 0);
+      assert.equal(frame.exact_rgba.max_channel_delta, 0);
+    }
+    for (const lane of ['preview', 'export', 'diff']) {
+      const png = `${frame.frame}-${lane}.png`;
+      const decoded = PNG.sync.read(await readFile(join(out, png)));
+      assert.equal(decoded.width, 480, png);
+      assert.equal(decoded.height, 270, png);
+    }
   }
   return report;
 }
