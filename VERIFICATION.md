@@ -1,9 +1,0 @@
-# Remotion Frame Parity v0.2.0 verification
-
-- Built from an independent extraction with npm ci and the original locked dependency versions. 134 tests passed under Node 24.24.0, no failures or skips.
-- Explicit Remotion web backend: 3 browser integration tests passed with pinned 4.0.550 components and official Chrome for Testing Headless Shell 161.0.8219.4. The tests perform four actual CLI captures: matching, original late drift, subtle difference under old tolerance, and the same subtle pair with the new ceiling.
-- Fresh evidence: at frame 8 the same 16 × 12 patch changes from red 80 to 83, with 192 exactly different RGBA pixels, top-left at (72,39). Pixelmatch records zero changes at the original threshold. Default exact evidence is diagnostic (exit 0); the optional channel ceiling at 2 changes exit to 1. Frame 2 is unchanged. The browser report’s magnified crop loaded at both 1200px and 390px without HTTP requests, errors or horizontal overflow.
-- Canonical server backend rerun: exit 2 with no frames. The pinned renderer requires network-interface enumeration for its internal HTTP server, which the cloud environment denies. A specific port still uses that enumeration. No restriction was bypassed and no other authorized applicable host was available. Server rendering cannot be inferred from web captures.
-- No WebKit/Safari, native machine rendering, CFF/advanced font, mask-specific upstream bug reproduction, video or performance claims.
-
-After extraction, open proof/index.html to see fresh captures. Repeat the core and web browser checks with npm ci, npm test, npm run browser:install and npm run test:web. Where browser delivery is blocked, use a permitted installed Chromium via FRAMEPROOF_CHROMIUM as documented. The synthetic baseline is equal lanes with only a specified small color bump; this is not a benchmark of upstream mask rendering.
