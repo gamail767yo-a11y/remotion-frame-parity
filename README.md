@@ -88,6 +88,21 @@ node dist/src/cli.js ./project.frameproof.json --out ./frameproof-report
 
 If omitted, `--out` defaults to `./frame-parity-report`.
 
+### Check that a real local image made it into both renders
+
+For a small PNG, import the file with the component instead of relying on your app's public asset server:
+
+```tsx
+import {Img} from 'remotion';
+import tile from './public/tile.png';
+
+export default function Tile() {
+  return <Img alt="" src={tile} width={16} height={16} />;
+}
+```
+
+This is a bundled import, **not** support for arbitrary `staticFile()` URLs. Keep the import relative to the component. The local test generates a red 2×2 tile, compares a selected frame from Player and export, and checks the actual color in **both** PNGs. Moving only the export tile produces exit 1; removing the imported file produces exit 2 (no verdict), not a blank successful comparison. Run `npm run test:integration` after building and installing the documented browser. No asset server, font pack, or new package is needed.
+
 ## Compare the separate browser export
 
 The default backend (`server`) uses Remotion's Node renderer. Explicit `--backend web` instead compares the Player with `renderStillOnWeb()`, using the same Chromium executable. It is **not** a fallback, or a test of the Node renderer. Its manifest needs `web_metadata` with `width`, `height`, `fps` and `duration_in_frames`; it uses the supplied `input_props` rather than running the registered composition's `calculateMetadata`.
