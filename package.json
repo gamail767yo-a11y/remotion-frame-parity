@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/tests/config.test.js dist/tests/report.test.js dist/tests/fixtures.test.js dist/tests/adapter.test.js dist/tests/exact.test.js",
-    "test:integration": "node --test dist/tests/fixture.integration.test.js",
+    "test:integration": "node --test dist/tests/fixture.integration.test.js && node --test dist/tests/local-png.integration.test.js",
     "browser:install": "node --input-type=module -e \"import {ensureBrowser} from '@remotion/renderer'; await ensureBrowser()\"",
     "demo": "node dist/examples/demo.js",
     "compare": "node scripts/compare.mjs",
