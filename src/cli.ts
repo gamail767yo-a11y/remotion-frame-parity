@@ -5,7 +5,7 @@ import { captureFrames,captureWebFrames } from './adapter.js';
 import { parseArguments,readConfig,resolveBrowserExecutable } from './config.js';
 import { compareFrame,writeReport,type Report } from './report.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const HELP = [
   'Remotion Frame Parity ' + VERSION,
   'Usage: remotion-frame-parity PROJECT.json [--out NEW_DIRECTORY] [--backend server|web]',

@@ -32,10 +32,10 @@ Some checked-in paths and console messages retain the original working name **Fr
 
 ## Install a locally packed CLI (Node.js 22+)
 
-In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.2.0.tgz`. In a **different npm project**, run:
+In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.3.0.tgz`. In a **different npm project**, run:
 
 ```sh
-npm install /absolute/path/to/remotion-frame-parity-0.2.0.tgz
+npm install /absolute/path/to/remotion-frame-parity-0.3.0.tgz
 npx --no-install remotion-frame-parity --version
 ```
 

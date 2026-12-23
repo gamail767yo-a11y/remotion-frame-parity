@@ -1,6 +1,6 @@
 {
   "name": "remotion-frame-parity",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Compare Remotion Player previews with exported frames in one local report",
   "private": true,
   "type": "module",
