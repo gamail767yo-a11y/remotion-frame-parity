@@ -3,8 +3,6 @@ import { access, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { createRequire } from 'node:module';
-import { bundle } from '@remotion/bundler';
-import { ensureBrowser, makeCancelSignal, openBrowser, renderStill, selectComposition } from '@remotion/renderer';
 import { build } from 'esbuild';
 import { chromium, type BrowserContext } from 'playwright';
 import type { Config } from './types.js';
@@ -86,6 +84,7 @@ async function browserPath(override?: string): Promise<string> {
       await access(path, constants.X_OK);
       return path;
     }
+    const { ensureBrowser } = await import('@remotion/renderer');
     const available = await ensureBrowser({ logLevel: 'error' });
     if (!('path' in available) || typeof available.path !== 'string') throw new Error('No browser executable.');
     return available.path;
@@ -197,9 +196,12 @@ export async function captureFrames(
   }
   const path = await browserPath(options?.browserExecutable);
   const work = await mkdtemp(join(tmpdir(), 'frameproof-capture-'));
-  let sourceBrowser: Awaited<ReturnType<typeof openBrowser>> | undefined;
+  let sourceBrowser: Awaited<ReturnType<typeof import('@remotion/renderer').openBrowser>> | undefined;
   let previewBrowser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
   try {
+    // Only the canonical server path needs webpack and these renderer entry points.
+    const { bundle } = await import('@remotion/bundler');
+    const { makeCancelSignal, openBrowser, renderStill, selectComposition } = await import('@remotion/renderer');
     const bundleDir = await bundle({
       entryPoint: cfg.entry,
       rootDir: await projectRoot(cfg.entry),
