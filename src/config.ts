@@ -191,7 +191,26 @@ export async function resolveBrowserExecutable(input: string | undefined): Promi
   try {
     const path = await realpath(input);
     if (!(await stat(path)).isFile()) throw new Error('not a file');
-    await access(path,constants.X_OK);
+    if (process.platform === 'win32') {
+      // X_OK only checks existence on Windows. Check the native executable
+      // format without launching an arbitrary path supplied by the user.
+      if (extname(path).toLowerCase() !== '.exe') throw new Error('not a Windows executable');
+      const file = await open(path, 'r');
+      try {
+        const header = Buffer.alloc(64);
+        if ((await file.read(header, 0, header.length, 0)).bytesRead !== header.length ||
+            header.readUInt16LE(0) !== 0x5a4d) throw new Error('not a DOS header');
+        const peOffset = header.readUInt32LE(0x3c);
+        if (peOffset < header.length || peOffset > (await file.stat()).size - 4) throw new Error('not a PE header');
+        const signature = Buffer.alloc(4);
+        if ((await file.read(signature, 0, signature.length, peOffset)).bytesRead !== signature.length ||
+            signature.readUInt32LE(0) !== 0x00004550) throw new Error('not a PE image');
+      } finally {
+        await file.close();
+      }
+    } else {
+      await access(path,constants.X_OK);
+    }
     return path;
   } catch {
     throw new Error('FRAMEPROOF_CHROMIUM did not point to an executable file.');
