@@ -133,6 +133,17 @@ test('browser override must be an executable file',()=>workspace(async(dir)=>{
   const file=join(dir,'fake-chromium');
   await writeFile(file,'#!/bin/sh\n',{mode:0o600});
   await assert.rejects(resolveBrowserExecutable(file),/executable file/);
+  if (process.platform === 'win32') {
+    const fakeExe = join(dir,'fake-chromium.exe');
+    await writeFile(fakeExe,'not a portable executable');
+    await assert.rejects(resolveBrowserExecutable(fakeExe),/executable file/);
+    // A renamed MZ stub is not sufficient either.
+    const stub = Buffer.alloc(128);
+    stub.writeUInt16LE(0x5a4d, 0);
+    stub.writeUInt32LE(64, 0x3c);
+    await writeFile(fakeExe,stub);
+    await assert.rejects(resolveBrowserExecutable(fakeExe),/executable file/);
+  }
   await assert.rejects(resolveBrowserExecutable(dir),/executable file/);
   assert.equal(await resolveBrowserExecutable(process.execPath),await realpath(process.execPath));
 }));
