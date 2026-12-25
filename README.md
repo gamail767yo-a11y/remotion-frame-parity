@@ -8,6 +8,8 @@ Remotion Frame Parity captures selected frames in a real [Remotion Player](https
 
 [**View the synthetic report online — no installation**](https://gamail767yo-a11y.github.io/remotion-frame-parity/).
 
+**[Download v0.3.0 (Node.js 22+)](https://github.com/gamail767yo-a11y/remotion-frame-parity/releases/tag/v0.3.0)** · Prepacked CLI and source ZIP with SHA-256 checksums. Download the CLI archive and verify it against `SHA256SUMS` (which also lists the source ZIP). In an existing disposable npm project, run `npm install /path/to/remotion-frame-parity-0.3.0.tgz`, then `npx --no-install remotion-frame-parity --version`. This installs the published GitHub archive, not an npm registry release; npm may fetch dependencies.
+
 **See a real comparison of synthetic frames, without installing anything.** The example below uses Remotion's explicit **web** renderer, not server export. The red channel of a 16×12 patch changes from 80 to 83 at frame 8.
 
 | Same captured frames | Changed-area gate only | With max channel delta 2 |
