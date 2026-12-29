@@ -18,7 +18,7 @@
     "browser:install": "node --input-type=module -e \"import {ensureBrowser} from '@remotion/renderer'; await ensureBrowser()\"",
     "demo": "node dist/examples/demo.js",
     "compare": "node scripts/compare.mjs",
-    "test:web": "node --test dist/tests/web.integration.test.js",
+    "test:web": "node --test dist/tests/web.integration.test.js && node --test dist/tests/render-deadline.integration.test.js",
     "prepack": "npm run build"
   },
   "dependencies": {
