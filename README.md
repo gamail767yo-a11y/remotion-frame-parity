@@ -34,11 +34,11 @@ Some checked-in paths and console messages retain the original working name **Fr
 
 ## Install a locally packed CLI (Node.js 22+)
 
-In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.3.0.tgz`. In a **different npm project**, run:
+In the current development checkout (unreleased 0.4.0 preparation), run `npm ci`, then `npm pack`. This builds the CLI and writes `remotion-frame-parity-0.4.0.tgz`. The published stable archive remains v0.3.0, linked above. In a **different disposable npm project**, run:
 
 ```sh
-npm install /absolute/path/to/remotion-frame-parity-0.3.0.tgz
-npx --no-install remotion-frame-parity --version
+npm install /absolute/path/to/remotion-frame-parity-0.4.0.tgz
+npx --no-install remotion-frame-parity --version  # 0.4.0, local build only
 ```
 
 For a local composition, run `npx --no-install remotion-frame-parity project.json --out ./new-report`. Browser capture needs compatible Chromium; set `FRAMEPROOF_CHROMIUM` to its absolute executable path, or follow the browser setup below. Web capture and canonical server export are distinct. These steps do not rely on a public npm release.
@@ -71,6 +71,15 @@ pair diagnostic; install the pinned packages and build once with `npm ci` and
 `npm run build`. It does **not** install or launch a browser, execute a Remotion
 project, contact a server or know how the supplied files were produced.
 
+If you locally pack and install the unreleased development build as shown above,
+the same diagnostic is available as an installed command (no browser setup):
+
+```sh
+npx --no-install remotion-frame-parity-pair preview.png export.png --out ./pair-report --max-channel-delta 2
+```
+
+The command accepts the same local PNGs, flags and exit codes as the source script.
+
 Reproduce the published synthetic three-channel-level witness from its actual
 captured PNGs, using a fresh output directory for each command:
 
@@ -96,8 +105,9 @@ or renderer identity is inferred. The pair command writes a separate
 `pair.json`, not a canonical frame receipt accepted by the JUnit converter.
 The generated PNGs contain derived pixel information and may reveal private
 composition content; review them before sharing. Neither input is modified or
-copied into the output directory. This source-checkout script is not included
-in the published v0.3.0 archive.
+copied into the output directory. Neither the script nor the installed pair command is included
+in the published v0.3.0 archive. The locally packed 0.4.0 development build adds
+the installed command; there is no new published release yet.
 
 ## Check your Remotion project
 

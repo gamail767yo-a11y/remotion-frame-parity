@@ -1,12 +1,13 @@
 {
   "name": "remotion-frame-parity",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Compare Remotion Player previews with exported frames in one local report",
   "private": true,
   "type": "module",
   "license": "MIT",
   "bin": {
-    "remotion-frame-parity": "dist/src/cli.js"
+    "remotion-frame-parity": "dist/src/cli.js",
+    "remotion-frame-parity-pair": "scripts/compare-pair-cli.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -19,7 +20,8 @@
     "demo": "node dist/examples/demo.js",
     "compare": "node scripts/compare.mjs",
     "test:web": "node --test dist/tests/web.integration.test.js && node --test dist/tests/render-deadline.integration.test.js",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:packed": "node scripts/check-packed-pair.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
@@ -44,7 +46,9 @@
   "files": [
     "dist/src",
     "dist/examples/demo.js",
-    "examples/basic"
+    "examples/basic",
+    "scripts/compare-pair.mjs",
+    "scripts/compare-pair-cli.mjs"
   ],
   "keywords": [
     "remotion",

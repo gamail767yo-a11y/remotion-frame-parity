@@ -19,6 +19,8 @@ jobs:
         run: node -e "if (process.platform !== 'win32' || process.arch !== 'x64') process.exit(1)"
       - run: npm ci
       - run: npm test
+      - name: Verify the packed pair command in a clean native Windows consumer (before browser installation)
+        run: npm run test:packed
       - name: Install native Remotion browser
         run: npm run browser:install
       - run: npm run test:web

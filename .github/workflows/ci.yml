@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Verify the packed pair command in a clean consumer (before browser installation)
+        run: npm run test:packed
       - name: Install browser system libraries
         run: npx --no-install playwright install-deps chromium
       - run: npm run browser:install

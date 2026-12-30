@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {compareFrameFiles} from '../dist/src/report.js';
 
-const usage='Usage: node scripts/compare-pair.mjs PREVIEW.png EXPORT.png --out NEW_DIRECTORY [--threshold 0..1] [--max-changed-ratio 0..1] [--max-channel-delta 0..255]';
+const usage='Usage: remotion-frame-parity-pair PREVIEW.png EXPORT.png --out NEW_DIRECTORY [--threshold 0..1] [--max-changed-ratio 0..1] [--max-channel-delta 0..255]';
 function parseArgs(args){
   if(args.length<4||!args[0]||!args[1]||args[0].startsWith('--')||args[1].startsWith('--')||(args.length-2)%2) throw new Error('invalid');
   const tolerance={threshold:0.1,max_changed_ratio:0};
