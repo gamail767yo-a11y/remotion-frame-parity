@@ -52,9 +52,8 @@ function frameName(frame: number, lane: "preview" | "export" | "diff" | "exact-z
 }
 
 /** Read only a regular file and reject oversized PNGs before decoding. */
-async function loadFrame(out: string, frame: number, lane: "preview" | "export"): Promise<PNG> {
+async function loadFrame(path: string, frame: number, lane: "preview" | "export"): Promise<PNG> {
   const name = frameName(frame, lane);
-  const path = join(out, name);
   // O_NONBLOCK prevents waiting on an accidentally named pipe; where available,
   // O_NOFOLLOW also catches a symlink substituted after the lstat.
   let bytes: Buffer;
@@ -102,6 +101,11 @@ async function loadFrame(out: string, frame: number, lane: "preview" | "export")
 
 /** Compare input frames at the requested index; no rescaling, shifting, or frame search. */
 export async function compareFrame(frame: number, out: string, tolerance: Tolerance): Promise<FrameResult> {
+  return compareFrameFiles(frame, join(out,frameName(frame,"preview")), join(out,frameName(frame,"export")), out, tolerance);
+}
+
+/** Compare supplied PNG paths without claiming a preview or export was captured. */
+export async function compareFrameFiles(frame: number, previewPath: string, exportPath: string, out: string, tolerance: Tolerance): Promise<FrameResult> {
   validateFrame(frame);
   unitValue(tolerance.threshold, "threshold");
   unitValue(tolerance.max_changed_ratio, "max_changed_ratio");
@@ -109,8 +113,8 @@ export async function compareFrame(frame: number, out: string, tolerance: Tolera
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 0 || limit > 255)) {
     throw new RangeError("max_channel_delta must be an integer from 0 through 255.");
   }
-  const preview = await loadFrame(out, frame, "preview");
-  const exported = await loadFrame(out, frame, "export");
+  const preview = await loadFrame(previewPath, frame, "preview");
+  const exported = await loadFrame(exportPath, frame, "export");
   const { width, height } = preview;
   if (width !== exported.width || height !== exported.height) {
     throw new Error(
