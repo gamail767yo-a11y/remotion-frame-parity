@@ -126,6 +126,58 @@ The first command exits 0; the second exits 1. In the verified run, frames 12 an
 
 A completed comparison writes `report.html` and `report.json`, with the preview, export, and diff PNGs for each frame. If setup fails before the comparison can run or the renderer is terminated, reports may not exist. A missing report is never a pass. Review exports before sharing; they can contain private project assets or data that are visible in the composition.
 
+### Optional CI JUnit receipt (development source checkout)
+
+Convert an existing local report without launching a browser, loading a project,
+or reading images. The standalone command is available in the development checkout;
+it is not included in the published v0.3.0 archive.
+
+```sh
+node scripts/report-junit.mjs ./frame-parity-report/report.json --out ./parity.xml
+```
+
+The converter writes a **new** XML file and preserves the report's exit code
+(0 match, 1 mismatch, 2 no verdict). Malformed input, missing reports, or an
+existing output also exit 2 without creating a replacement. Each sampled frame
+has its status and changed ratio; an exceeded exact-channel limit is a failed case,
+even when changed area is zero. A no-verdict report adds an error case, so an
+empty incomplete comparison is not a successful empty test suite. The XML
+deliberately excludes arbitrary report text, composition identifiers, errors,
+paths, props, and image data. Inspect the fuller report locally for details.
+
+For example, a GitHub Actions job can preserve the actual comparison result
+and archive the JUnit XML for CI tools that consume it. Use a fresh output
+directory, with the renderer's usual dependencies and browser already set up:
+
+```yaml
+- name: Check sampled frames
+  shell: bash
+  run: |
+    status=0
+    node dist/src/cli.js project.json --out ./ci-parity || status=$?
+    if test -f ./ci-parity/report.json; then
+      converted=0
+      node scripts/report-junit.mjs ./ci-parity/report.json --out ./parity.xml || converted=$?
+      if ! test -f ./parity.xml || test "$converted" -ne "$status"; then
+        exit 2
+      fi
+    elif test "$status" -eq 0; then
+      exit 2
+    fi
+    exit "$status"
+- name: Archive sampled-frame JUnit data
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: parity-junit
+    path: parity.xml
+    if-no-files-found: ignore
+```
+
+This uploads only the bounded JUnit report, not the rendered assets or private
+composition. Do not reuse a stale XML from a prior run. GitHub's artifact upload
+does not itself create a JUnit dashboard.
+
 ## Why not just run `remotion still`?
 
 You can already seek the same frame in the Player, take a screenshot, and run [`remotion still`](https://www.remotion.dev/docs/cli/still) with the same frame and props. That is the manual baseline, and it works well for a one-off visual check. FrameProof automates the repeatable part: aligning both captures, comparing sampled frames, saving a report, and returning a status CI can read. It uses Remotion as the renderer and does not claim to render faster or better than it.
