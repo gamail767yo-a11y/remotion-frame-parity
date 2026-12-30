@@ -62,6 +62,43 @@ npm run demo -- --fixed  # matching, exit 0
 
 The matching example should exit **0**. The drift example should exit **1**: frame 0 agrees, but later export frames recolor a panel and remove a small badge. Open `report.html` in each printed report directory. To choose the destination, add `-- --out ./drift-report` for the failing demo or `-- --fixed --out ./match-report` for the passing demo. The report directory must not already exist. These source commands do not depend on a package published to npm.
 
+## Already have two captured PNGs? Compare them without a browser
+
+If you have a Player screenshot and the corresponding exported PNG (for example,
+from a visual bug report), you do not need to run the composition again just to
+inspect a small difference. The development checkout includes a standalone
+pair diagnostic; install the pinned packages and build once with `npm ci` and
+`npm run build`. It does **not** install or launch a browser, execute a Remotion
+project, contact a server or know how the supplied files were produced.
+
+Reproduce the published synthetic three-channel-level witness from its actual
+captured PNGs, using a fresh output directory for each command:
+
+```sh
+node scripts/compare-pair.mjs proof/subtle-strict/8-preview.png proof/subtle-strict/8-export.png --out ./pair-info
+node scripts/compare-pair.mjs proof/subtle-strict/8-preview.png proof/subtle-strict/8-export.png --out ./pair-strict --max-channel-delta 2
+```
+
+The first comparison exits **0** under the changed-area gate. The second exits
+**1** under the additional channel gate. Both report zero Pixelmatch changed
+pixels, 192 exactly different decoded RGBA pixels and maximum channel delta 3.
+Open `diff.png` and, when exact differences exist, `exact-zoom.png` (amplified
+diagnostic, not source color); `pair.json` contains numeric evidence, bounds,
+peak and `capture_performed: false`, not source filenames. There is no frame
+number claim: the operator supplies the two matching-frame captures.
+
+Replace the two paths with regular local PNGs of the same dimensions; choose
+tolerance with `--threshold`, `--max-changed-ratio` and optionally
+`--max-channel-delta`. Defaults match the main CLI's changed-area gate;
+the channel ceiling is independent. Different dimensions, invalid input or
+existing output path exit 2 with no verdict. No resizing, image alignment,
+or renderer identity is inferred. The pair command writes a separate
+`pair.json`, not a canonical frame receipt accepted by the JUnit converter.
+The generated PNGs contain derived pixel information and may reveal private
+composition content; review them before sharing. Neither input is modified or
+copied into the output directory. This source-checkout script is not included
+in the published v0.3.0 archive.
+
 ## Check your Remotion project
 
 Create a JSON manifest beside the source paths it describes:
