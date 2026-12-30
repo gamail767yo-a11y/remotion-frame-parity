@@ -105,6 +105,40 @@ export default function Tile() {
 
 This is a bundled import, **not** support for arbitrary `staticFile()` URLs. Keep the import relative to the component. The local test generates a red 2×2 tile, compares a selected frame from Player and export, and checks the actual color in **both** PNGs. Moving only the export tile produces exit 1; removing the imported file produces exit 2 (no verdict), not a blank successful comparison. Run `npm run test:integration` after building and installing the documented browser. No asset server, font pack, or new package is needed.
 
+### Check dynamic composition metadata before accepting sampled frames
+
+When a composition uses [`calculateMetadata()`](https://www.remotion.dev/docs/dynamic-metadata),
+its registered dimensions, duration and default props are not necessarily the
+values the renderer will use. The canonical path calls
+[`selectComposition()`](https://www.remotion.dev/docs/renderer/select-composition)
+before mounting the Player, and passes the resolved dimensions, duration, fps
+and effective JSON props to the Player.
+
+The source checkout includes a small local fixture without external assets.
+It deliberately changes a 32 × 24, 30 fps, twelve-frame registration to a
+64 × 40, 24 fps, seven-frame composition. An input palette and a registered
+default palette are converted to visible marker colors. Frame 6 is the last
+valid frame; the marker at the corner turns a different color on that frame.
+An alternate fixture moves a marker only in the canonical export on frame 6.
+
+After the usual source build and browser setup, run each into its own new directory:
+
+```sh
+node dist/src/cli.js examples/dynamic-metadata/matching.json --backend server --out ./dynamic-match
+node dist/src/cli.js examples/dynamic-metadata/drift.json --backend server --out ./dynamic-drift
+node dist/src/cli.js examples/dynamic-metadata/invalid.json --backend server --out ./dynamic-invalid
+```
+
+Expected exit codes are 0, 1, and 2 respectively. The invalid fixture requests
+frame 7, which was valid under the static duration but is outside the selected
+duration. It must produce no frame verdict. The integration test checks actual
+PNG dimensions and color samples in both lanes, not just equal-looking blank
+PNGs or a successful exit. Reproduce it with
+`node --test dist/tests/dynamic-metadata.integration.test.js` or the full
+`npm run test:integration`. This is a canonical server-renderer fixture only;
+the separate `--backend web` path does not resolve `calculateMetadata()`
+and instead needs explicit `web_metadata` and supplied props.
+
 ## Compare the separate browser export
 
 The default backend (`server`) uses Remotion's Node renderer. Explicit `--backend web` instead compares the Player with `renderStillOnWeb()`, using the same Chromium executable. It is **not** a fallback, or a test of the Node renderer. Its manifest needs `web_metadata` with `width`, `height`, `fps` and `duration_in_frames`; it uses the supplied `input_props` rather than running the registered composition's `calculateMetadata`.
