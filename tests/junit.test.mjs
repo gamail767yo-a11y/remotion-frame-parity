@@ -83,6 +83,21 @@ test('malformed and contradictory data cannot create a passing suite',()=>tempor
   assert.doesNotMatch(result.stderr,/PRIVATE_INPUT/);
 }));
 
+test('ratio consistency is exact even immediately beside the changed-area threshold',async()=>{
+  const r=await report('subtle-info');
+  r.tolerance.max_changed_ratio=0.99999999999975;
+  r.frames=[{frame:1,status:'match',width:1,height:1,changed_pixels:1,changed_ratio:0.9999999999995}];
+  assert.throws(()=>toJUnit(r),/Invalid frame-parity report/);
+  r.frames[0].changed_ratio=1;
+  r.frames[0].status='mismatch';
+  r.exit_code=1;
+  assert.match(toJUnit(r),/failures="1"/);
+  r.frames[0].frame=1_000_000;
+  assert.match(toJUnit(r),/name="frame 1000000"/);
+  r.frames[0].frame=1_000_001;
+  assert.throws(()=>toJUnit(r),/Invalid frame-parity report/);
+});
+
 test('bounded regular input and exclusive output prevent oversized reads or overwrites',()=>temporary(async dir=>{
   const out=join(dir,'preserved.xml'),big=join(dir,'large.json');
   await writeFile(out,'keep original');

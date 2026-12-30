@@ -151,31 +151,35 @@ directory, with the renderer's usual dependencies and browser already set up:
 
 ```yaml
 - name: Check sampled frames
+  id: parity
   shell: bash
   run: |
+    work="$(mktemp -d)"
     status=0
-    node dist/src/cli.js project.json --out ./ci-parity || status=$?
-    if test -f ./ci-parity/report.json; then
+    node dist/src/cli.js project.json --out "$work/report" || status=$?
+    if test -f "$work/report/report.json"; then
       converted=0
-      node scripts/report-junit.mjs ./ci-parity/report.json --out ./parity.xml || converted=$?
-      if ! test -f ./parity.xml || test "$converted" -ne "$status"; then
+      node scripts/report-junit.mjs "$work/report/report.json" --out "$work/parity.xml" || converted=$?
+      if ! test -f "$work/parity.xml" || test "$converted" -ne "$status"; then
         exit 2
       fi
+      printf 'junit=%s\n' "$work/parity.xml" >> "$GITHUB_OUTPUT"
     elif test "$status" -eq 0; then
       exit 2
     fi
     exit "$status"
 - name: Archive sampled-frame JUnit data
-  if: always()
+  if: always() && steps.parity.outputs.junit != ''
   uses: actions/upload-artifact@v4
   with:
     name: parity-junit
-    path: parity.xml
-    if-no-files-found: ignore
+    path: ${{ steps.parity.outputs.junit }}
+    if-no-files-found: error
 ```
 
 This uploads only the bounded JUnit report, not the rendered assets or private
-composition. Do not reuse a stale XML from a prior run. GitHub's artifact upload
+composition. A new temporary directory is used for every invocation; the artifact
+step receives a path only after successful conversion. GitHub's artifact upload
 does not itself create a JUnit dashboard.
 
 ## Why not just run `remotion still`?

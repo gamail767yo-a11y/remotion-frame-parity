@@ -5,6 +5,7 @@ import {lstat,open,writeFile} from 'node:fs/promises';
 
 const MAX_BYTES=1024*1024;
 const MAX_FRAMES=48;
+const MAX_FRAME_INDEX=1_000_000;
 const MAX_PIXELS=16*1024*1024;
 const isObject=v=>v!==null && typeof v==='object' && !Array.isArray(v);
 const inUnit=v=>typeof v==='number' && Number.isFinite(v) && v>=0 && v<=1;
@@ -45,10 +46,10 @@ export function toJUnit(report){
   let failures=0;
   const cases=[];
   for(const f of report.frames){
-    if(!isObject(f)||!boundedInt(f.frame,0,Number.MAX_SAFE_INTEGER)||seen.has(f.frame)||
+    if(!isObject(f)||!boundedInt(f.frame,0,MAX_FRAME_INDEX)||seen.has(f.frame)||
        !boundedInt(f.width,1,MAX_PIXELS)||!boundedInt(f.height,1,MAX_PIXELS)||
        f.width*f.height>MAX_PIXELS||!boundedInt(f.changed_pixels,0,f.width*f.height)||
-       !inUnit(f.changed_ratio)||Math.abs(f.changed_ratio-f.changed_pixels/(f.width*f.height))>1e-12||
+       !inUnit(f.changed_ratio)||f.changed_ratio!==f.changed_pixels/(f.width*f.height)||
        !['match','mismatch'].includes(f.status)) invalid();
     seen.add(f.frame);
     const maxDelta=f.exact_rgba?.max_channel_delta;
